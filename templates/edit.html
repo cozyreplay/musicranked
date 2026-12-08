@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "_album_card.html" import cover_img, cover_modal, delete_modal %}
+{% from "_listen.html" import listen_picker %}
+
+{% block title %}Edit Your Albums{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='modal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='listen.css') }}">
+    <style>
+        h1 { margin-bottom: 30px; }
+
+        .album-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .album {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 10px;
+            width: 180px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .album img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 0;
+        }
+
+        .album form input, .album form textarea, .album form button {
+            margin-top: 5px;
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .album form textarea {
+            box-sizing: border-box;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .album summary {
+            cursor: pointer;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .album .relisten-toggle {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .album form .relisten-toggle input {
+            width: auto;
+        }
+
+        .album form .update-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .album form .update-btn:hover {
+            background-color: #45a049;
+        }
+
+        .album .delete-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 5px;
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 5px;
+            width: 90%;
+        }
+
+        .album .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+{% endblock %}
+
+{% block header_right %}
+    <input type="text" id="albumSearch" class="search-input" placeholder="Search albums by title or artist..." autocomplete="off">
+{% endblock %}
+
+{% block content %}
+<h1>Edit Your Albums</h1>
+
+<div class="album-container" id="albumContainer">
+    {% for album in albums %}
+        <div class="album" data-title="{{ album[1]|lower }}" data-artist="{{ album[2]|lower }}">
+            {{ cover_img(album[5]) }}
+
+            <p><strong>{{ album[1] }}</strong></p>
+            <p>{{ album[2] }}</p>
+            <p>{{ album[4] }}</p>
+
+            <!-- Edit details -->
+            <details>
+                <summary>Edit Details ✏️</summary>
+                <form action="/update_details/{{ album['id'] }}" method="POST">
+                    <input type="text" name="title" value="{{ album['title'] }}" placeholder="Album Title" aria-label="Album title" required>
+                    <input type="text" name="artist" value="{{ album['artist'] }}" placeholder="Artist" aria-label="Artist" required>
+                    <input type="date" name="date_listened" value="{{ album['date_listened'] or '' }}" aria-label="Date listened">
+                    <label class="relisten-toggle">
+                        <input type="checkbox" name="relisten" {% if album['relisten'] %}checked{% endif %}>
+                        Relisten 🔁
+                    </label>
+                    {{ listen_picker(album['listened_via']) }}
+                    <input type="text" name="tags" value="{{ (album['tags'] or '')|replace(',', ', ') }}" placeholder="Tags" aria-label="Tags, comma-separated">
+                    <input type="text" name="best_track" value="{{ album['best_track'] or '' }}" placeholder="Best Track" aria-label="Best track">
+                    <textarea name="notes" rows="5" maxlength="{{ NOTES_MAX }}" placeholder="Notes: why this score? (max {{ NOTES_MAX }} characters)" aria-label="Notes">{{ album['notes'] or '' }}</textarea>
+                    <button class="update-btn" type="submit">Save Details 💾</button>
+                </form>
+            </details>
+
+            <!-- Update rating -->
+            <form action="/update/{{ album[0] }}" method="POST">
+                <input type="number" name="rating" min="0" max="5" step="0.01" value="{{ album[4] }}">
+                <button class="update-btn" type="submit">Update Rating ⭐</button>
+            </form>
+
+            <!-- Replace cover -->
+            <form action="/update_cover/{{ album[0] }}" method="POST">
+                <button class="update-btn cover-open" type="button"
+                        data-title="{{ album['title'] }}" data-artist="{{ album['artist'] }}">Find Covers 🔍</button>
+                <input type="url" name="cover_url" placeholder="Custom cover image URL" required>
+                <button class="update-btn" type="submit">Replace Cover 🖼️</button>
+            </form>
+
+            <!-- Delete album -->
+            <button class="delete-btn delete-open" type="button"
+                    data-id="{{ album[0] }}" data-title="{{ album[1] }}" data-next="/edit">Delete 🗑️</button>
+        </div>
+    {% endfor %}
+</div>
+
+{{ delete_modal() }}
+{{ cover_modal() }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='modal.js') }}"></script>
+<script src="{{ url_for('static', filename='counter.js') }}"></script>
+<script src="{{ url_for('static', filename='covers.js') }}"></script>
+<script>
+    const searchInput = document.getElementById('albumSearch');
+    const albums = document.querySelectorAll('#albumContainer .album');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            albums.forEach(album => {
+                const title = album.getAttribute('data-title') || '';
+                const artist = album.getAttribute('data-artist') || '';
+                if (title.includes(query) || artist.includes(query)) {
+                    album.style.display = '';
+                } else {
+                    album.style.display = 'none';
+                }
+            });
+        });
+    }
+</script>
+{% endblock %}

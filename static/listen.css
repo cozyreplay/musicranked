@@ -1,0 +1,44 @@
+/* "Listened via" picker and card badges */
+.listen-icon { width: 14px; height: 14px; flex: none; }
+
+.listen-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    margin: 5px 0 0;
+    padding: 0;
+    border: none;
+    font-size: 12px;
+}
+
+.listen-picker legend { width: 100%; text-align: center; color: var(--muted-color); margin-bottom: 5px; }
+
+.listen-option { position: relative; cursor: pointer; }
+
+/* The checkbox stays focusable for keyboard users; the pill shows its state.
+   Two classes so this beats the input styles of the add and edit forms. */
+.listen-picker .listen-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+}
+
+.listen-option span, .listen-badges span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+}
+
+.listen-option span { padding: 4px 9px; }
+.listen-option input:checked + span { background: #4CAF50; border-color: #4CAF50; color: white; }
+.listen-option input:focus-visible + span { outline: 2px solid var(--text-color); outline-offset: 1px; }
+
+.listen-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.listen-badges span { padding: 2px 7px; font-size: 11px; color: var(--muted-color); }

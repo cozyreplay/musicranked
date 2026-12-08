@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}MusicRanked{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #fff;
+            --card-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            --nav-bg: #fff;
+            --border-color: #ddd;
+            --muted-color: #666;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --card-bg: #2d2d2d;
+            --card-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            --nav-bg: #2d2d2d;
+            --border-color: #444;
+            --muted-color: #aaa;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        h1 { color: var(--text-color); }
+
+        [data-release-info="off"] .release-info { display: none; }
+        [data-listened-via="off"] .listen-picker, [data-listened-via="off"] .listen-badges { display: none; }
+
+        .char-count { font-size: 11px; color: var(--muted-color); text-align: right; padding: 0 5px; }
+    </style>
+    {% block head %}{% endblock %}
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('musicTheme') || 'light');
+        document.documentElement.setAttribute('data-release-info', localStorage.getItem('musicReleaseInfo') || 'on');
+        document.documentElement.setAttribute('data-listened-via', localStorage.getItem('musicListenedVia') || 'on');
+    </script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">{% block header_left %}{% endblock %}</div>
+        <nav>
+            {% set nav_items = [('/', 'Home'), ('/favorites', 'Favorites'), ('/stats', 'Stats'),('/edit', 'Edit Albums'), ('/settings', 'Settings')] %}
+            {% for href, label in nav_items %}
+                <a href="{{ href }}"{% if request.path == href %} class="active"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+        <div class="search-container">{% block header_right %}{% endblock %}</div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

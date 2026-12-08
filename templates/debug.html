@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Debug - MusicRanked{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='modal.css') }}">
+    <style>
+        h1 { margin-bottom: 30px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            max-width: 700px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 6px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+
+        [data-theme="dark"] tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+
+        .mono {
+            font-family: monospace;
+            font-size: 13px;
+            background: rgba(0,0,0,0.05);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .mono {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .badge {
+            font-size: 11px;
+            background: rgba(0,0,0,0.1);
+            padding: 1px 6px;
+            border-radius: 3px;
+            color: var(--text-color);
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover { background: #45a049; }
+        .btn.danger { background: #f44336; }
+        .btn.danger:hover { background: #d32f2f; }
+
+        .db-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<h1>🛠 Debug</h1>
+
+<div class="card">
+    <h2>Environment</h2>
+    <p><strong>Python:</strong> <span class="mono">{{ python_version }}</span></p>
+    <p><strong>Platform:</strong> <span class="mono">{{ platform }}</span></p>
+    <p><strong>Flask:</strong> <span class="mono">{{ flask_version }}</span></p>
+</div>
+
+<div class="card">
+    <h2>Database</h2>
+    <p><strong>File:</strong> <span class="mono">{{ DB }}</span></p>
+    <p><strong>Tables:</strong> {% for (table,) in tables %}<span class="badge">{{ table }}</span> {% endfor %}</p>
+    <div class="db-actions">
+        <a href="/export_db"><button class="btn">💾 Export albums.db</button></a>
+        <a href="/export_csv"><button class="btn">📊 Export CSV</button></a>
+
+        <form id="restoreForm" action="/import_db" method="post" enctype="multipart/form-data">
+            <input type="file" name="backup" id="backupFile" accept=".db" hidden>
+            <button type="button" class="btn" id="restoreButton">📂 Restore from backup</button>
+        </form>
+
+        <button type="button" class="btn danger" id="resetButton">🗑️ Reset Database</button>
+    </div>
+
+    {% if restore_status == 'ok' %}
+    <p>✅ Database restored.{% if safety_copy %} Your previous data was saved as <span class="mono">{{ safety_copy }}</span> in the app folder.{% endif %}</p>
+    {% elif restore_status == 'invalid' %}
+    <p>❌ That file is not a valid MusicRanked database. Nothing was changed.</p>
+    {% elif restore_status == 'missing' %}
+    <p>❌ No file was selected. Nothing was changed.</p>
+    {% elif restore_status == 'failed' %}
+    <p>❌ Restore failed. Your current database was not replaced. See the server console for details.</p>
+    {% endif %}
+
+    {% if reset_status == 'ok' %}
+    <p>✅ Database reset.{% if safety_copy %} Your previous data was saved as <span class="mono">{{ safety_copy }}</span> in the app folder.{% endif %}</p>
+    {% elif reset_status == 'failed' %}
+    <p>❌ Reset failed. Nothing was erased. See the server console for details.</p>
+    {% endif %}
+
+    {% for table, info in db.items() %}
+    <h3>{{ table }} ({{ info.count }} rows)</h3>
+    <table>
+        <tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr>
+        {% for col in info.columns %}
+        <tr>
+            <td>{{ col[1] }}</td>
+            <td>{{ col[2] }}</td>
+            <td>{{ 'YES' if col[3] == 0 else 'NO' }}</td>
+            <td>{{ col[4] if col[4] is not none else '—' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endfor %}
+</div>
+
+<div class="modal-backdrop" id="resetModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetQuestion">
+        <p id="resetQuestion"><strong>Are you sure you want to reset the database?</strong></p>
+        <p>All albums will be removed. A backup copy is saved first.</p>
+        <form action="/reset_db" method="post">
+            <div class="modal-actions">
+                <button type="button" id="resetNo">No</button>
+                <button type="submit" class="confirm-delete">Yes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const resetModal = document.getElementById('resetModal');
+    const closeReset = () => resetModal.classList.remove('open');
+
+    document.getElementById('resetButton').addEventListener('click', function() {
+        resetModal.classList.add('open');
+        document.getElementById('resetNo').focus();  // Enter picks the safe answer
+    });
+    document.getElementById('resetNo').addEventListener('click', closeReset);
+    resetModal.addEventListener('click', e => { if (e.target === resetModal) closeReset(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReset(); });
+
+    const backupFile = document.getElementById('backupFile');
+
+    document.getElementById('restoreButton').addEventListener('click', function() {
+        backupFile.click();
+    });
+
+    backupFile.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+
+        if (confirm('Replace all current albums with the contents of "' + file.name + '"?')) {
+            document.getElementById('restoreForm').submit();
+        } else {
+            this.value = '';  // so picking the same file again still triggers
+        }
+    });
+</script>
+{% endblock %}

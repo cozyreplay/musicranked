@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_album_card.html" import cover_img %}
+
+{% block title %}Stats - MusicRanked{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='albums.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='stats.css') }}">
+{% endblock %}
+
+{% block content %}
+    <main class="stats">
+        <h1>📊 Stats 📊</h1>
+
+        {% if not totals.albums %}
+            <p class="empty-msg">Nothing to chart yet. <a href="/">Add your first album</a>.</p>
+        {% else %}
+            <dl class="tiles">
+                <div><dt>Albums logged</dt><dd>{{ totals.albums }}</dd></div>
+                <div><dt>Average rating</dt><dd>{% if totals.average is not none %}{{ '%.2f' % totals.average }}<small> / 5</small>{% else %}–{% endif %}</dd></div>
+                <div><dt>Artists</dt><dd>{{ totals.artists }}</dd></div>
+                <div><dt>Relistens</dt><dd>{{ totals.relistens }}</dd></div>
+            </dl>
+
+            <section>
+                <h2>Most Logged Artists 🎤</h2>
+                <ol class="chart-list">
+                    {% for artist in top_artists %}
+                        <li>
+                            <span class="rank">{{ artist.rank }}</span>
+                            {{ cover_img(artist.cover_url or '') }}
+                            <div class="entry">
+                                <div class="name">{{ artist.name }}</div>
+                                <div class="track" aria-hidden="true">
+                                    <div class="bar" style="width: {{ 100 * artist.logged / top_artists[0].logged }}%"></div>
+                                </div>
+                            </div>
+                            <div class="figure"><b>{{ artist.logged }}</b>{{ 'album' if artist.logged == 1 else 'albums' }}</div>
+                            <div class="average">
+                                {% if artist.average is not none %}
+                                    <span class="stars" aria-hidden="true">★★★★★<span class="stars-fill" style="width: {{ artist.average / 5 * 100 }}%">★★★★★</span></span>
+                                    <span class="rating-number">{{ '%.2f' % artist.average }}</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+            {% if years %}
+                <section id="months">
+                    <h2>Albums per Month 📅</h2>
+                    {% if years|length > 1 %}
+                        <nav class="tag-filters year-picker" aria-label="Year">
+                            {% for y, logged in years if logged %}
+                                <a class="tag-pill" href="{{ url_for('stats', year=y) }}#months"{% if y == year %} aria-current="true"{% endif %}>{{ y }}</a>
+                            {% endfor %}
+                        </nav>
+                    {% endif %}
+                    {% set month_peak = months|map(attribute=1)|max %}
+                    <ul class="columns">
+                        {% for name, logged in months %}
+                            <li title="{{ name }} {{ year }}: {{ logged }} {{ 'album' if logged == 1 else 'albums' }}">
+                                <div class="plot">
+                                    <div class="column" style="height: {{ 100 * logged / month_peak }}%">
+                                        <span class="value">{{ logged }}</span>
+                                    </div>
+                                </div>
+                                <span class="label">{{ name }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>Albums per Year 🗓️</h2>
+                    {% set year_peak = years|map(attribute=1)|max %}
+                    <ul class="rows">
+                        {% for y, logged in years %}
+                            <li title="{{ y }}: {{ logged }} {{ 'album' if logged == 1 else 'albums' }}">
+                                <span class="label">{{ y }}</span>
+                                <div class="track" aria-hidden="true">
+                                    <div class="bar" style="width: {{ 100 * logged / year_peak }}%"></div>
+                                </div>
+                                <b>{{ logged }}</b>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            {% if undated %}
+                <p class="empty-msg footnote">{{ undated }} {{ 'album has' if undated == 1 else 'albums have' }} no listen date and {{ 'is' if undated == 1 else 'are' }} left out of the monthly and yearly charts.</p>
+            {% endif %}
+        {% endif %}
+    </main>
+{% endblock %}

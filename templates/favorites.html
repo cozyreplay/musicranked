@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_album_card.html" import album_card, delete_modal, tag_filters %}
+
+{% block title %}Favorites - MusicRanked{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='albums.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='modal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='listen.css') }}">
+{% endblock %}
+
+{% block header_left %}
+    <select id="sortSelect" class="search-input" style="width: 150px;">
+        <option value="id_asc">Default</option>
+        <option value="title_asc">Alphabet (Title)</option>
+        <option value="artist_asc">Artist</option>
+        <option value="date_desc">Latest Listened</option>
+        <option value="rating_desc">Highest Rating</option>
+        <option value="relisten">Relistens Only</option>
+    </select>
+{% endblock %}
+
+{% block header_right %}
+    <input type="text" id="albumSearch" class="search-input" placeholder="Search favorites...">
+{% endblock %}
+
+{% block content %}
+    <h1>⭐ Favorites ⭐</h1>
+
+    {{ tag_filters(tags) }}
+
+    <div class="album-container" id="albumContainer">
+        {% for album in albums %}
+            {{ album_card(album, '/favorites') }}
+        {% else %}
+            <p class="empty-msg">No favorites yet. Use the ⋯ menu on an album to add one.</p>
+        {% endfor %}
+    </div>
+
+    <p class="empty-msg" id="noMatches" hidden>No albums match these filters.</p>
+
+    {{ delete_modal() }}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='albums.js') }}"></script>
+    <script src="{{ url_for('static', filename='modal.js') }}"></script>
+{% endblock %}

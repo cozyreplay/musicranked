@@ -1,0 +1,83 @@
+/* Follows the look of the other pages: same cards, green, pills and stars (albums.css) */
+.stats { max-width: 742px; margin: 0 auto; }
+.stats h1 { margin-bottom: 30px; }
+.stats ol, .stats ul { list-style: none; margin: 0; padding: 0; }
+.stats .empty-msg a { color: #4CAF50; }
+.footnote { font-size: 13px; }
+
+/* Cards, as on the album grid and Settings */
+.tiles div, .stats section {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+}
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin: 0 0 20px; }
+.tiles div { padding: 15px 10px; }
+.tiles dt { font-size: 13px; color: var(--muted-color); }
+.tiles dd { margin: 6px 0 0; font-size: 28px; font-weight: bold; }
+.tiles small { font-size: 13px; font-weight: normal; color: var(--muted-color); }
+
+.stats section { margin-bottom: 20px; padding: 20px; text-align: left; }
+.stats h2 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--border-color); font-size: 1.2em; }
+
+/* Bars: square at the baseline, rounded at the data end */
+.track { background: rgba(128,128,128,0.2); border-radius: 0 4px 4px 0; height: 8px; }
+.bar { background: #4CAF50; border-radius: 0 4px 4px 0; height: 100%; }
+
+/* Artist ranking */
+.chart-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.chart-list li:last-child { border-bottom: none; }
+.rank { width: 24px; flex-shrink: 0; text-align: center; font-weight: bold; color: var(--muted-color); }
+.chart-list img { width: 50px; height: 50px; flex-shrink: 0; object-fit: cover; }
+.entry { flex: 1; min-width: 0; }
+.name { font-weight: bold; margin-bottom: 6px; overflow-wrap: anywhere; }
+.figure { width: 52px; flex-shrink: 0; text-align: right; font-size: 13px; color: var(--muted-color); }
+.figure b { display: block; font-size: 16px; color: var(--text-color); }
+.average { width: 130px; flex-shrink: 0; text-align: right; white-space: nowrap; }
+
+/* Year pills; overrides the centred header nav styles */
+.stats .year-picker { position: static; transform: none; justify-content: flex-start; margin-bottom: 12px; }
+.year-picker a.tag-pill { font-weight: normal; padding: 5px 14px; border-bottom: 1px solid var(--border-color); }
+.year-picker a.tag-pill[aria-current] { background: #4CAF50; border-color: #4CAF50; color: white; }
+
+/* Monthly columns */
+.stats .columns { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.columns li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.columns li:hover, .rows li:hover { background: rgba(128,128,128,0.15); }
+
+/* Top padding leaves room for the value above the tallest column */
+.plot {
+    width: 100%;
+    height: 160px;
+    padding-top: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.column { position: relative; width: 60%; max-width: 28px; background: #4CAF50; border-radius: 4px 4px 0 0; }
+.value { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 12px; line-height: 1; }
+.columns .label { font-size: 11px; color: var(--muted-color); margin-top: 6px; }
+
+/* Yearly rows */
+.rows li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.rows .label { width: 44px; font-weight: bold; }
+.rows .track { flex: 1; height: 14px; }
+.rows b { width: 36px; text-align: right; }
+
+@media (max-width: 560px) {
+    .chart-list li { gap: 8px; }
+    .chart-list img, .average .stars { display: none; }
+    .average { width: 40px; }
+    .columns .label { font-size: 9px; }
+}

@@ -1,0 +1,76 @@
+/* Modals: delete confirmation and cover picker */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+    background: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    padding: 20px 24px;
+    max-width: 340px;
+    width: 90%;
+}
+
+.modal p { margin: 0 0 8px; }
+.modal .modal-title { font-weight: bold; word-break: break-word; }
+
+.modal form {
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+    display: block;
+}
+
+.modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+
+.modal-actions button {
+    padding: 8px 18px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.modal-actions .confirm-delete { background: #f44336; color: #fff; border: none; }
+.modal-actions .confirm-delete:hover { background: #d32f2f; }
+
+/* Cover picker */
+.modal.cover-modal { max-width: 560px; max-height: 85vh; overflow-y: auto; box-sizing: border-box; }
+
+.cover-results { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.cover-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 150px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.cover-option:hover, .cover-option:focus-visible { border-color: #4CAF50; background: rgba(128,128,128,0.2); }
+.cover-option img { width: 130px; height: 130px; object-fit: cover; }
+.cover-option small { color: var(--muted-color); }

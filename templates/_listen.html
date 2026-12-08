@@ -1,0 +1,63 @@
+{# Icons and controls for how an album was listened to; the options come from LISTEN_OPTIONS in app.py #}
+{% macro listen_icon(option) %}
+<svg class="listen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {% if option == 'Headphones' %}
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3"/>
+    <rect x="3" y="14" width="5" height="7" rx="2"/>
+    <rect x="16" y="14" width="5" height="7" rx="2"/>
+    {% elif option == 'Earbuds' %}
+    <circle cx="7" cy="7" r="4"/>
+    <circle cx="17" cy="7" r="4"/>
+    <path d="M9 10.5V21M15 10.5V21"/>
+    {% elif option == 'Phone' %}
+    <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+    <path d="M11 18h2"/>
+    {% elif option == 'Speakers' %}
+    <rect x="5" y="2" width="14" height="20" rx="2"/>
+    <circle cx="12" cy="15" r="4"/>
+    <path d="M12 6.5h.01"/>
+    {% elif option == 'Vinyl' %}
+    <circle cx="12" cy="12" r="10"/>
+    <circle cx="12" cy="12" r="3.5"/>
+    <path d="M12 12h.01M5.5 12A6.5 6.5 0 0 1 12 5.5"/>
+    {% elif option == 'CD' %}
+    <circle cx="12" cy="12" r="10"/>
+    <circle cx="12" cy="12" r="2"/>
+    <path d="M13.5 10.5l5.5-5.5M10.5 13.5L5 19"/>
+    {% elif option == 'Cassette' %}
+    <rect x="2" y="5" width="20" height="14" rx="2"/>
+    <circle cx="8" cy="11" r="2"/>
+    <circle cx="16" cy="11" r="2"/>
+    <path d="M10 11h4M6 19l2-3h8l2 3"/>
+    {% elif option == 'Streaming' %}
+    <path d="M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14"/>
+    <path d="M5.5 18.5h.01"/>
+    {% endif %}
+</svg>
+{% endmacro %}
+
+{# Checkboxes for a form; "selected" is the stored comma-separated value #}
+{% macro listen_picker(selected='') %}
+{% set chosen = (selected or '').split(',') %}
+<fieldset class="listen-picker">
+    <legend>Listened via</legend>
+    {% for option in LISTEN_OPTIONS %}
+    <label class="listen-option">
+        <input type="checkbox" name="listened_via" value="{{ option }}" {% if option in chosen %}checked{% endif %}>
+        <span>{{ listen_icon(option) }}{{ option }}</span>
+    </label>
+    {% endfor %}
+</fieldset>
+{% endmacro %}
+
+{# Read-only icons and names shown on an album card #}
+{% macro listen_badges(value) %}
+{% if value %}
+<p class="listen-badges">
+    {% for option in value.split(',') %}
+    <span>{{ listen_icon(option) }}{{ option }}</span>
+    {% endfor %}
+</p>
+{% endif %}
+{% endmacro %}

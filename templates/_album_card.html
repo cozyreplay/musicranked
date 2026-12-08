@@ -1,0 +1,115 @@
+{% from "_listen.html" import listen_badges %}
+
+{# Cover with fallback for empty or dead URLs; onerror is cleared first so a failing placeholder can't loop #}
+{% macro cover_img(url) %}
+<img src="{{ url }}" alt="Cover"
+     onerror="this.onerror=null; this.src='{{ url_for('static', filename='no-cover.svg') }}'">
+{% endmacro %}
+
+{% macro tag_filters(tags) %}
+{% if tags %}
+<div class="tag-filters" role="group" aria-label="Filter by tag">
+    <button type="button" class="tag-pill" data-tag="" aria-pressed="true">All</button>
+    {% for tag in tags %}
+    <button type="button" class="tag-pill" data-tag="{{ tag }}" aria-pressed="false">{{ tag }}</button>
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro album_card(album, next_url) %}
+<div class="album" data-title="{{ album[1]|lower }}" data-artist="{{ album[2]|lower }}" data-tags="{{ album['tags'] or '' }}"
+     {% if album['relisten'] == 1 %}data-relisten{% endif %}>
+    {{ cover_img(album[5]) }}
+
+    <p><strong>{{ album[1] }}</strong></p>
+    <p>{{ album[2] }}</p>
+
+    {% if album['release_date'] or album['track_count'] %}
+    <p class="release-info" style="font-size: 12px; color: var(--muted-color);">
+        {% if album['release_date'] %}Released {{ album['release_date'][:4] }}{% endif %}
+        {% if album['release_date'] and album['track_count'] %}·{% endif %}
+        {% if album['track_count'] %}{{ album['track_count'] }} track{{ 's' if album['track_count'] != 1 }}{% endif %}
+    </p>
+    {% endif %}
+
+    {% if album['relisten'] == 1 %}
+        <p style="color: #ff9800; font-size: 12px;">🔁 Relisten</p>
+    {% endif %}
+
+    {% if album[3] %}
+    <p style="font-size: 13px; color: var(--muted-color);">
+        Listened on: {{ album[3] }}
+    </p>
+    {% endif %}
+
+    {{ listen_badges(album['listened_via']) }}
+
+    {% set rating = (album[4] or 0) | float %}
+    {% set pct = ([[rating, 0] | max, 5] | min) / 5 * 100 %}
+
+    <p>
+        <span class="stars">
+            ★★★★★
+            <span class="stars-fill" data-pct="{{ pct }}">★★★★★</span>
+        </span>
+        <span class="rating-number">{{ rating }}</span>
+    </p>
+
+    {% if album['tags'] %}
+    <p class="album-tags">
+        {% for tag in album['tags'].split(',') %}<span>{{ tag }}</span> {% endfor %}
+    </p>
+    {% endif %}
+
+    {% if album['best_track'] %}
+    <p class="best-track">🎧 Best track: {{ album['best_track'] }}</p>
+    {% endif %}
+
+    {% if album['notes'] %}
+    <details class="notes">
+        <summary>Notes 📝</summary>
+        <p>{{ album['notes'] }}</p>
+    </details>
+    {% endif %}
+
+    <button type="button" class="options-btn" aria-label="Album options">&#8943;</button>
+    <div class="options-menu">
+        <form action="/favorite/{{ album[0] }}" method="POST">
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <button type="submit">{{ '★ Unfavorite' if album['favorite'] == 1 else '☆ Favorite' }}</button>
+        </form>
+        <button type="button" class="danger delete-open"
+                data-id="{{ album[0] }}" data-title="{{ album[1] }}" data-next="{{ next_url }}">🗑️ Delete</button>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro cover_modal() %}
+<div class="modal-backdrop" id="coverModal">
+    <div class="modal cover-modal" role="dialog" aria-modal="true" aria-label="Choose a cover">
+        <p><strong>Choose a cover</strong></p>
+        <p id="coverStatus" role="status"></p>
+        <div class="cover-results" id="coverResults"></div>
+        <div class="modal-actions">
+            <button type="button" class="cancel-cover">Cancel</button>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro delete_modal() %}
+<div class="modal-backdrop" id="deleteModal">
+    <div class="modal" role="dialog" aria-modal="true">
+        <p>Are you sure you want to delete this album?</p>
+        <p class="modal-title" id="deleteModalTitle"></p>
+        <form id="deleteModalForm" method="POST">
+            <input type="hidden" name="next" id="deleteModalNext" value="/">
+            <div class="modal-actions">
+                <button type="button" class="cancel-delete">Cancel</button>
+                <button type="submit" class="confirm-delete">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endmacro %}

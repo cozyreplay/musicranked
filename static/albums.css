@@ -1,0 +1,121 @@
+:root { --album-base-width: 180px; --album-base-img: 150px; --album-scale: 1; }
+
+.album-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.album {
+    position: relative;
+    background: var(--card-bg);
+    padding: 10px 10px 34px;
+    border-radius: 10px;
+    width: calc(var(--album-base-width) * var(--album-scale));
+    box-shadow: var(--card-shadow);
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.album img {
+    width: calc(var(--album-base-img) * var(--album-scale));
+    height: calc(var(--album-base-img) * var(--album-scale));
+    object-fit: cover;
+}
+
+.stars { position: relative; display: inline-block; font-size: 20px; line-height: 1; white-space: nowrap; color: #ccc; }
+.stars-fill { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; color: gold; }
+.rating-number { font-size: 13px; color: var(--muted-color); margin-left: 6px; }
+
+.empty-msg { color: var(--muted-color); }
+
+/* Journal fields; long words wrap so they can't widen the card */
+.album { overflow-wrap: anywhere; }
+.best-track { font-size: 13px; }
+.notes summary { cursor: pointer; font-size: 13px; color: var(--muted-color); }
+.notes p { margin: 6px 0 0; font-size: 13px; text-align: left; white-space: pre-wrap; }
+
+/* Options menu */
+.options-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    background: none;
+    border: none;
+    color: var(--muted-color);
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.options-btn:hover { background: rgba(128,128,128,0.2); color: var(--text-color); }
+
+.options-menu {
+    display: none;
+    position: absolute;
+    right: 8px;
+    bottom: 34px;
+    z-index: 10;
+    min-width: 130px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+    padding: 4px;
+    text-align: left;
+}
+
+.options-menu.open { display: block; }
+
+.options-menu form {
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+    display: block;
+}
+
+.options-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 14px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.options-menu button:hover { background: rgba(128,128,128,0.2); }
+.options-menu .danger { color: #f44336; }
+
+/* Tags */
+.tag-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+
+.tag-pill {
+    background: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.tag-pill[aria-pressed="true"] { background: #4CAF50; border-color: #4CAF50; color: white; }
+
+.album-tags span {
+    display: inline-block;
+    margin: 2px 0;
+    padding: 1px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--muted-color);
+}

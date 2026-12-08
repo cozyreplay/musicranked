@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - MusicRanked{% endblock %}
+
+{% block head %}
+    <style>
+        h1 { margin-bottom: 30px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            max-width: 700px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .setting {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting:last-child { border-bottom: none; }
+
+        .setting label {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px; width: 26px;
+            left: 4px; bottom: 4px;
+            background: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background: #4CAF50; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        input[type="range"] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background: #45a049; }
+    </style>
+{% endblock %}
+
+{% block content %}
+<h1>⚙ Settings</h1>
+
+<div class="card">
+    <h2>Appearance</h2>
+    <div class="setting">
+        <label>Dark Mode</label>
+        <label class="toggle">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider round"></span>
+        </label>
+    </div>
+    <div class="setting">
+        <label for="releaseInfoToggle">Release date &amp; track count</label>
+        <label class="toggle">
+            <input type="checkbox" id="releaseInfoToggle">
+            <span class="slider round"></span>
+        </label>
+    </div>
+    <div class="setting">
+        <label for="listenedViaToggle">Listened via</label>
+        <label class="toggle">
+            <input type="checkbox" id="listenedViaToggle">
+            <span class="slider round"></span>
+        </label>
+    </div>
+    <div class="setting">
+        <label>Grid card size</label>
+<div style="display:flex;align-items:center;gap:8px;">
+    <input type="range" id="albumSize" min="100" max="200" step="10" style="flex-shrink:0;">
+    <span style="display:inline-block; width:110px; text-align:left;">
+        <span id="albumSizeVal">100</span>%<span id="albumSizeDefault"> (Default)</span>
+    </span>
+</div>
+    </div>
+    <button class="btn" onclick="location.href='/debug'">Go to Debug Page</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+function updateDefaultLabel(val) {
+    document.getElementById('albumSizeDefault').style.visibility = (val == 100) ? 'visible' : 'hidden';
+}
+    const savedTheme = localStorage.getItem('musicTheme') || 'light';
+    const savedSize = localStorage.getItem('musicAlbumSize') || '100';
+
+    document.getElementById('themeToggle').checked = savedTheme === 'dark';
+    document.getElementById('albumSize').value = savedSize;
+    document.getElementById('albumSizeVal').textContent = savedSize;
+updateDefaultLabel(savedSize);
+    document.documentElement.style.setProperty('--album-scale', savedSize + '%');
+
+    document.getElementById('themeToggle').addEventListener('change', function() {
+        const isDark = this.checked;
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('musicTheme', isDark ? 'dark' : 'light');
+    });
+
+    const releaseInfoToggle = document.getElementById('releaseInfoToggle');
+    releaseInfoToggle.checked = localStorage.getItem('musicReleaseInfo') !== 'off';
+    releaseInfoToggle.addEventListener('change', function() {
+        const val = this.checked ? 'on' : 'off';
+        document.documentElement.setAttribute('data-release-info', val);
+        localStorage.setItem('musicReleaseInfo', val);
+    });
+
+    const listenedViaToggle = document.getElementById('listenedViaToggle');
+    listenedViaToggle.checked = localStorage.getItem('musicListenedVia') !== 'off';
+    listenedViaToggle.addEventListener('change', function() {
+        const val = this.checked ? 'on' : 'off';
+        document.documentElement.setAttribute('data-listened-via', val);
+        localStorage.setItem('musicListenedVia', val);
+    });
+
+document.getElementById('albumSize').addEventListener('input', function() {
+    const val = this.value;
+    document.getElementById('albumSizeVal').textContent = val;
+    updateDefaultLabel(val);
+    document.documentElement.style.setProperty('--album-scale', val / 100);
+    localStorage.setItem('musicAlbumSize', val);
+});
+</script>
+{% endblock %}

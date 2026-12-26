@@ -41,6 +41,7 @@
 
         .char-count { font-size: 11px; color: var(--muted-color); text-align: right; padding: 0 5px; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='update.css') }}">
     {% block head %}{% endblock %}
     <script>
         document.documentElement.setAttribute('data-theme', localStorage.getItem('musicTheme') || 'light');
@@ -62,6 +63,8 @@
 
     {% block content %}{% endblock %}
 
+    {% include '_update_popup.html' %}
+    <script src="{{ url_for('static', filename='update.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

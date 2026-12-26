@@ -127,10 +127,34 @@
     </div>
     <button class="btn" onclick="location.href='/debug'">Go to Debug Page</button>
 </div>
+
+<div class="card">
+    <h2>Updates</h2>
+    <div class="setting">
+        <label>Version {{ APP_VERSION }}</label>
+        <button type="button" class="btn" id="checkUpdates" style="margin-top:0;">Check for updates</button>
+    </div>
+    <p id="updateStatus" role="status"></p>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+
+    document.getElementById('checkUpdates').addEventListener('click', async function() {
+        const status = document.getElementById('updateStatus');
+        this.disabled = true;
+        status.textContent = 'Checking…';
+        try {
+            const info = await MusicRankedUpdate.check(true);
+            status.textContent = info.available
+                ? 'Version ' + info.latest + ' is available.'
+                : 'You have the latest version.';
+        } catch (e) {
+            status.textContent = e.message;
+        }
+        this.disabled = false;
+    });
 
 function updateDefaultLabel(val) {
     document.getElementById('albumSizeDefault').style.visibility = (val == 100) ? 'visible' : 'hidden';

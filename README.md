@@ -19,7 +19,7 @@ A small, self-hosted web app for logging and rating the albums you listen to. Bu
 | **Stats** | **Edit albums** |
 | ![Stats page with top artists and monthly charts](screenshots/Screenshot%202026-12-08%20022954.png) | ![Edit page with details for each album](screenshots/Screenshot%202026-12-08%20023007.png) |
 | **Settings** | **A fresh library** |
-| ![Appearance settings](screenshots/Screenshot%202026-12-08%20023014.png) | ![Home page before any albums are added](screenshots/Screenshot%202026-12-08%20022126.png) |
+| ![Settings page with appearance options and the update checker](screenshots/Screenshot%202026-12-08%20023014.png) | ![Home page before any albums are added](screenshots/Screenshot%202026-12-08%20022126.png) |
 
 ## Features
 
@@ -29,6 +29,7 @@ A small, self-hosted web app for logging and rating the albums you listen to. Bu
 - Stats: top artists and albums per month and year
 - Export to CSV, and back up, restore or reset the database
 - Dark mode and adjustable card size
+- Built-in updates from GitHub releases, with a check button in Settings
 
 ## Installation
 
@@ -67,7 +68,11 @@ On macOS, AirPlay Receiver also uses port 5000. If the server reports that the p
 
 ### Updating
 
-Your library is the file `albums.db` in the app folder. After extracting a new version, copy your old `albums.db` into the new folder before starting it.
+MusicRanked checks GitHub for a new release and shows a popup offering to **Install** it now or **Later**, which hides the popup for a day. You can also check under **Settings > Updates**. Installing keeps your library, saves a copy of it first, and keeps the replaced app files in `.update-backup`. When started with `start.bat` or `start.sh` the app restarts by itself; otherwise close it and start it again.
+
+Version 2.0 has no updater, so move to 2.1 by hand: extract the new version and copy your old `albums.db` into the new folder before starting it.
+
+A git checkout is not updated from the app. Use `git pull`.
 
 ### Manual setup
 
@@ -84,7 +89,7 @@ To turn on Flask's debug mode while developing, set the environment variable `MU
 
 MusicRanked is meant for one person running it on their own computer. It has **no login**. POST requests sent from other websites are refused, but that is no substitute for authentication. Do not expose it to the internet or an untrusted network.
 
-Your library stays in the local database. Album titles and artist names are sent to Apple's iTunes Search API to find covers, and cover images load from the URLs saved with each album.
+Your library stays in the local database. The app contacts GitHub to check for updates. Album titles and artist names are sent to Apple's iTunes Search API to find covers, and cover images load from the URLs saved with each album.
 
 ## Project layout
 
@@ -93,6 +98,7 @@ Your library stays in the local database. Album titles and artist names are sent
 | `app.py` | Routes, database access and iTunes lookup |
 | `templates/` | Jinja templates |
 | `static/` | CSS, JavaScript and images |
+| `updater.py` | Version number, update check and installation |
 | `logo/`, `screenshots/` | Images used in this README |
 
 There is no automated test suite yet.

@@ -17,4 +17,11 @@ if ! .venv/bin/python -c "import flask, requests" >/dev/null 2>&1; then
 fi
 
 echo "Starting MusicRanked at http://127.0.0.1:5000  (press Ctrl+C to stop)"
-exec .venv/bin/python app.py
+# Lets the app ask to be restarted after it updates itself (exit status 42).
+# The braces make the shell read this whole block before an update can change this file.
+{
+    MUSICRANKED_LAUNCHER=1 .venv/bin/python app.py
+    status=$?
+    [ "$status" -eq 42 ] && exec sh ./start.sh
+    exit "$status"
+}

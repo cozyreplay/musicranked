@@ -10,6 +10,7 @@ import os
 import shutil
 import tempfile
 from datetime import datetime
+import updater
 
 app = Flask(__name__)
 # Kept next to this file, so the app works no matter which folder it is started from
@@ -22,6 +23,7 @@ app.jinja_env.globals['NOTES_MAX'] = NOTES_MAX
 # Ways an album can be listened to; each has an icon in templates/_listen.html
 LISTEN_OPTIONS = ('Headphones', 'Earbuds', 'Phone', 'Speakers', 'Vinyl', 'CD', 'Cassette', 'Streaming')
 app.jinja_env.globals['LISTEN_OPTIONS'] = LISTEN_OPTIONS
+app.jinja_env.globals['APP_VERSION'] = updater.VERSION
 
 ORDER_MAP = {
     "title_asc": "title ASC",
@@ -452,6 +454,39 @@ def settings():
     return render_template('settings.html')
 
 
+# Is there a newer release on GitHub?
+@app.route('/updates/check')
+def check_updates():
+    try:
+        return updater.check(force=request.args.get('force') == '1')
+    except updater.UpdateError as e:
+        return {'error': str(e)}, 502
+
+
+# Lets the page see when the restarted app is back
+@app.route('/updates/version')
+def app_version():
+    return {'version': updater.VERSION}
+
+
+@app.route('/updates/install', methods=['POST'])
+def install_update():
+    # The new version may change the database, so copy the library first
+    def backup_library():
+        if os.path.exists(DB):
+            make_safety_copy('update')
+
+    try:
+        version = updater.install(before_replace=backup_library)
+    except updater.UpdateError as e:
+        return {'error': str(e)}, 500
+
+    restarting = updater.can_restart()
+    if restarting:
+        updater.restart_soon()
+    return {'version': version, 'restarting': restarting}
+
+
 # Export database
 @app.route('/export_db')
 def export_db():
@@ -581,4 +616,5 @@ def reset_db():
 
 if __name__ == '__main__':
     # Debug mode allows running code from the browser, so it is opt-in
-    app.run(debug=os.environ.get('MUSICRANKED_DEBUG') == '1')
+    # No auto-reload: it could restart the app halfway through an update
+    app.run(debug=os.environ.get('MUSICRANKED_DEBUG') == '1', use_reloader=False)

@@ -17,9 +17,15 @@ if errorlevel 1 goto failed
 
 :run
 echo Starting MusicRanked at http://127.0.0.1:5000  (press Ctrl+C to stop)
-".venv\Scripts\python.exe" app.py
-if errorlevel 1 goto failed
-exit /b 0
+rem Exit status 42 means an update was installed, so start again.
+rem The brackets make Windows read this whole block before an update can change this file.
+set MUSICRANKED_LAUNCHER=1
+(
+    ".venv\Scripts\python.exe" app.py
+    if errorlevel 42 if not errorlevel 43 goto run
+    if errorlevel 1 goto failed
+    exit /b 0
+)
 
 :nopython
 echo Could not create the virtual environment. Install Python 3.9+ from https://www.python.org/downloads/

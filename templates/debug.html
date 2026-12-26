@@ -100,6 +100,12 @@
 </div>
 
 <div class="card">
+    <h2>Update popup</h2>
+    <p>Preview the popup. Nothing is downloaded or installed.</p>
+    <button type="button" class="btn" id="exampleUpdate">✨ Show example popup</button>
+</div>
+
+<div class="card">
     <h2>Database</h2>
     <p><strong>File:</strong> <span class="mono">{{ DB }}</span></p>
     <p><strong>Tables:</strong> {% for (table,) in tables %}<span class="badge">{{ table }}</span> {% endfor %}</p>
@@ -163,6 +169,8 @@
 
 {% block scripts %}
 <script>
+    document.getElementById('exampleUpdate').addEventListener('click', () => MusicRankedUpdate.example());
+
     const resetModal = document.getElementById('resetModal');
     const closeReset = () => resetModal.classList.remove('open');
 

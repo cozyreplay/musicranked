@@ -1,0 +1,117 @@
+/* Update popup, in the style of Apple's Liquid Glass */
+.update-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.18);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s, visibility 0.25s;
+}
+
+.update-backdrop.open { visibility: visible; opacity: 1; }
+
+.update-glass {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 26px 20px 18px;
+    border-radius: 34px;
+    color: var(--text-color);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(145deg, rgba(255,255,255,0.72), rgba(255,255,255,0.42) 50%, rgba(255,255,255,0.58));
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.55);
+    /* Bright top edge and soft inner glow give the glass its thickness */
+    box-shadow:
+        inset 0 1.5px 1px rgba(255,255,255,0.95),
+        inset 0 -1.5px 1px rgba(255,255,255,0.45),
+        inset 0 0 24px rgba(255,255,255,0.3),
+        0 24px 60px rgba(0,0,0,0.28);
+    transform: scale(0.86) translateY(14px);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.update-backdrop.open .update-glass { transform: none; }
+
+[data-theme="dark"] .update-glass {
+    background: linear-gradient(145deg, rgba(90,90,96,0.6), rgba(30,30,34,0.5) 50%, rgba(60,60,66,0.55));
+    border-color: rgba(255,255,255,0.18);
+    box-shadow:
+        inset 0 1.5px 1px rgba(255,255,255,0.35),
+        inset 0 -1px 1px rgba(255,255,255,0.12),
+        inset 0 0 24px rgba(255,255,255,0.06),
+        0 24px 60px rgba(0,0,0,0.6);
+}
+
+.update-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(160deg, #6fd873, #2e9e4a);
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.6), 0 6px 16px rgba(46,158,74,0.4);
+}
+
+.update-glass h2 { margin: 0 0 6px; font-size: 19px; color: var(--text-color); }
+.update-glass p { margin: 0; font-size: 14px; line-height: 1.4; }
+
+.update-notes {
+    margin-top: 10px;
+    max-height: 110px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--muted-color);
+}
+
+.update-notes:empty { display: none; }
+
+.update-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+.update-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(120,120,128,0.18);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.6);
+    color: var(--text-color);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+}
+
+[data-theme="dark"] .update-actions button { border-color: rgba(255,255,255,0.14); box-shadow: inset 0 1px 1px rgba(255,255,255,0.22); }
+
+.update-actions .primary { background: linear-gradient(180deg, #52c556, #35a345); color: #fff; }
+.update-actions button:hover { filter: brightness(1.07); }
+.update-actions button:active { transform: scale(0.96); }
+.update-actions button:disabled { opacity: 0.55; cursor: default; }
+.update-actions button[hidden] { display: none; }
+
+/* Without blur support the panel needs to be solid to stay readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .update-glass, [data-theme="dark"] .update-glass { background: var(--card-bg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .update-backdrop, .update-glass { transition: none; }
+}
